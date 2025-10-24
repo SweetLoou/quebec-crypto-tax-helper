@@ -1,0 +1,86 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Select Year - Quebec Crypto Tax Helper</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>₿</text></svg>">
+</head>
+<body>
+    <div class="main-content">
+        <header class="app-header">
+            <a href="/" class="logo">
+                <span class="logo-icon">₿</span>
+                <span class="logo-text">Quebec Crypto Tax Helper</span>
+            </a>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Home</a>
+                <a href="#disclaimer-footer" class="nav-link">Disclaimer</a>
+            </nav>
+        </header>
+
+        <main class="container fade-in">
+            <ol class="stepper">
+                <li class="step completed">
+                    <span class="step-label">1. Upload History</span>
+                </li>
+                <li class="step active">
+                    <span class="step-label">2. Select Year</span>
+                </li>
+                <li class="step">
+                    <span class="step-label">3. View Report</span>
+                </li>
+            </ol>
+
+            <h1>Select Tax Year</h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="info flash-message">
+                <p>Successfully processed transaction history from file: <strong>{{ filename }}</strong></p>
+            </div>
+
+            <p class="intro-text">
+                Now, please select the specific tax year for which you want to generate the report.
+            </p>
+
+            <form method="post" action="{{ url_for('results') }}">
+                 <div class="form-group">
+                    <label for="tax_year">Select Tax Year or Option:</label>
+                    <select name="tax_year" id="tax_year" required>
+                        <option value="all">All Years (Summary)</option>
+                        {% for year in available_years|sort(reverse=True) %}
+                        <option value="{{ year }}">{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit">Generate Report</button>
+            </form>
+
+            <p style="margin-top: 30px; text-align: center;">
+                <a href="/" class="btn-link">Upload a different file</a>
+            </p>
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-content">
+          <p>© {{ current_year }} Quebec Crypto Tax Helper</p>
+          <div class="footer-links">
+            <a href="#disclaimer-footer">Disclaimer</a>
+          </div>
+        </div>
+        <div class="disclaimer-box" id="disclaimer-footer">
+            <p><strong>Disclaimer:</strong> This tool does not constitute financial or tax advice. Always consult a qualified Quebec tax professional.</p>
+        </div>
+    </footer>
+</body>
+</html>

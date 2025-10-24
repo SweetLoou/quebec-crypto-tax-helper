@@ -1,0 +1,170 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Report for {{ tax_year }} - Quebec Crypto Tax Helper</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>₿</text></svg>">
+</head>
+<body>
+    <div class="main-content">
+        <header class="app-header">
+            <a href="/" class="logo">
+                <span class="logo-icon">₿</span>
+                <span class="logo-text">Quebec Crypto Tax Helper</span>
+            </a>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Home</a>
+                <a href="#disclaimer-footer" class="nav-link">Disclaimer</a>
+            </nav>
+        </header>
+
+        <main class="container fade-in">
+            <ol class="stepper">
+                <li class="step completed">
+                    <span class="step-label">1. Upload History</span>
+                </li>
+                <li class="step completed">
+                    <span class="step-label">2. Select Year</span>
+                </li>
+                <li class="step active">
+                    <span class="step-label">3. View Report</span>
+                </li>
+            </ol>
+
+            <h1>Tax Report for {{ tax_year }}</h1>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            {% if is_all_years_report %}
+            <div class="card tax-summary">
+                <div class="card-header tax-heading">Aggregated Summary (All Years)</div>
+                <div class="card-body">
+                    <div class="tax-line">
+                         <span class="tax-label">Total Capital Gains/(Losses):</span>
+                         <span class="tax-value {{ 'gain' if summary.total_gain_loss > 0 else 'loss' }}">{{ summary.total_gain_loss | currency }}</span>
+                    </div>
+                    <div class="tax-line">
+                         <span class="tax-label">Total Reward Income:</span>
+                         <span class="tax-value gain">{{ summary.total_reward_income | currency }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card tax-summary">
+                <div class="card-header tax-heading">TP-21.4.39-V Summary for {{ tax_year }}</div>
+                <div class="card-body">
+                    <div class="tax-line">
+                         <span class="tax-label">Part 4.1 - Line 65: Capital gains/(losses) <strong>before June 25, {{ cutoff_date.year }}</strong>:</span>
+                         <span class="tax-value {{ 'gain' if tax_summary.before_cutoff > 0 else 'loss' }}">{{ tax_summary.before_cutoff | currency }}</span>
+                    </div>
+                     <div class="tax-line">
+                         <span class="tax-label">Part 4.2 - Line 98: Capital gains/(losses) <strong>on or after June 25, {{ cutoff_date.year }}</strong>:</span>
+                         <span class="tax-value {{ 'gain' if tax_summary.after_cutoff > 0 else 'loss' }}">{{ tax_summary.after_cutoff | currency }}</span>
+                    </div>
+                    <div class="tax-line">
+                         <span class="tax-label">Part 6.2 - Line 135: Other income (Rewards/Cashback):</span>
+                         <span class="tax-value gain">{{ tax_summary.reward_income | currency }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Transaction Details for {{ tax_year }}</h2>
+            <details class="details-card" open>
+                <summary>Dispositions ({{ year_stats.disposition_count }})</summary>
+                <div class="details-content">
+                    {% if dispositions %}
+                    <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Asset</th>
+                                <th class="numeric">Amount</th>
+                                <th class="numeric">Proceeds (CAD)</th>
+                                <th class="numeric">Cost Base (CAD)</th>
+                                <th class="numeric">Gain/(Loss) (CAD)</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in dispositions %}
+                            <tr>
+                                <td>{{ tx.date.split('T')[0] }}</td>
+                                <td>{{ tx.asset }}</td>
+                                <td class="numeric crypto-amount">{{ "%.8f"|format(tx.amount|float) }}</td>
+                                <td class="numeric">{{ tx.proceeds | currency }}</td>
+                                <td class="numeric">{{ tx.cost_base | currency }}</td>
+                                <td class="numeric {{ 'loss' if tx.gain_loss|float < 0 else 'gain' }}">{{ tx.gain_loss | currency }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                    {% else %}
+                    <p class="no-data-msg">No disposition transactions found for this year.</p>
+                    {% endif %}
+                </div>
+            </details>
+
+            <details class="details-card">
+                <summary>Rewards ({{ year_stats.reward_count }})</summary>
+                 <div class="details-content">
+                     {% if rewards %}
+                     <div class="table-container">
+                     <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Asset</th>
+                                <th class="numeric">Amount</th>
+                                <th class="numeric">Income (CAD)</th>
+                                <th>Description</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in rewards %}
+                            <tr>
+                                <td>{{ tx.date.split('T')[0] }}</td>
+                                <td>{{ tx.asset }}</td>
+                                <td class="numeric crypto-amount">{{ "%.8f"|format(tx.amount|float) }}</td>
+                                <td class="numeric gain">{{ tx.income | currency }}</td>
+                                <td>{{ tx.description }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                     </table>
+                     </div>
+                     {% else %}
+                     <p class="no-data-msg">No reward transactions found for this year.</p>
+                     {% endif %}
+                 </div>
+            </details>
+            {% endif %}
+
+            <p class="start-over-container">
+                <a href="/" class="btn-link">Start Over</a>
+            </p>
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-content">
+          <p>© {{ current_year }} Quebec Crypto Tax Helper</p>
+          <div class="footer-links">
+            <a href="#disclaimer-footer">Disclaimer</a>
+          </div>
+        </div>
+        <div class="disclaimer-box" id="disclaimer-footer">
+            <p><strong>Disclaimer:</strong> This tool does not constitute financial or tax advice. Always consult a qualified Quebec tax professional.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Upload History - Quebec Crypto Tax Helper</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>₿</text></svg>">
+</head>
+<body>
+    <div class="main-content">
+        <header class="app-header">
+            <a href="/" class="logo">
+                <span class="logo-icon">₿</span>
+                <span class="logo-text">Quebec Crypto Tax Helper</span>
+            </a>
+            <nav class="main-nav">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="#disclaimer-footer" class="nav-link">Disclaimer</a>
+            </nav>
+        </header>
+
+        <main class="container fade-in">
+            <ol class="stepper">
+                <li class="step active">
+                    <span class="step-label">1. Upload History</span>
+                </li>
+                <li class="step">
+                    <span class="step-label">2. Select Year</span>
+                </li>
+                <li class="step">
+                    <span class="step-label">3. View Report</span>
+                </li>
+            </ol>
+
+            <h1>Upload Transaction History</h1>
+
+            <p class="intro-text">
+                Upload your <strong>complete</strong> transaction history CSV file from supported platforms (e.g., Shakepay). The tool processes the entire history to calculate accurate cost bases for tax reporting.
+            </p>
+
+            <form method="post" enctype="multipart/form-data" action="/upload">
+                <div class="form-group">
+                    <label for="file">Select Full Transaction History CSV File:</label>
+                    <input type="file" name="file" id="file" required accept=".csv">
+                </div>
+                <button type="submit">Upload and Process History</button>
+            </form>
+            
+            <div class="loading"><div class="spinner"></div>Processing file...</div>
+        </main>
+    </div>
+
+    <footer class="app-footer">
+      <div class="footer-content">
+        <p>© {{ current_year }} Quebec Crypto Tax Helper</p>
+        <div class="footer-links">
+          <a href="#disclaimer-footer">Disclaimer</a>
+        </div>
+      </div>
+      <div class="disclaimer-box" id="disclaimer-footer">
+          <p><strong>Disclaimer:</strong> This tool is for informational and educational purposes only. It requires a <em>complete</em> transaction history for potentially accurate Adjusted Cost Base (ACB) calculations. Tax laws are complex and subject to change. This tool does not constitute financial or tax advice. Always consult a qualified Quebec tax professional before filing.</p>
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

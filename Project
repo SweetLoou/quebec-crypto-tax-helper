@@ -1,0 +1,23 @@
+# Create a clean, ready-to-run remake of the "Quebec Crypto Tax Helper (Shakepay)" app
+# Project layout:
+# /mnt/data/remade_qc_crypto_tax/
+# ├── app.py
+# ├── requirements.txt
+# ├── templates/
+# │   ├── index.html
+# │   ├── select_year.html
+# │   └── results.html
+# └── static/
+#     ├── style.css
+#     └── script.js
+#
+# Then zip the folder for download.
+
+import os, textwrap, json, zipfile, io, datetime
+
+ROOT = "/mnt/data/remade_qc_crypto_tax"
+TEMPLATES = os.path.join(ROOT, "templates")
+STATIC = os.path.join(ROOT, "static")
+
+os.makedirs(TEMPLATES, exist_ok=True)
+os.makedirs(STATIC, exist_ok=True)
