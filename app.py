@@ -90,7 +90,8 @@ def process_full_history(filepath):
 
         if is_french:
             df.rename(columns=FRENCH_TO_ENGLISH_MAP, inplace=True)
-            df['Type'] = df.get('Type', '').replace(FRENCH_TO_ENGLISH_TYPES)
+            if 'Type' in df.columns:
+                df['Type'] = df['Type'].replace(FRENCH_TO_ENGLISH_TYPES)
 
         # Ensure required columns are present after potential renaming
         expected = ['Date', 'Type', 'Amount Debited', 'Asset Debited', 'Amount Credited', 'Asset Credited', 'Market Value']
